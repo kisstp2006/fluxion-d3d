@@ -18,14 +18,14 @@
         // never downloads it, and the module itself does not import it - the
         // library stops at a device, and a window is what a program brings.
         .fluxion_platform = .{
-            .url = "git+https://github.com/kisstp2006/fluxion-platform#70464d7f4f07486bbdeecadb5b5af2d786416b14",
-            .hash = "fluxion_platform-0.1.0-WsOjUQpvFwAaRZAJe78KHp5AjgI4_aUARNR5KDkk-VmU",
+            .url = "git+https://github.com/kisstp2006/fluxion-platform#34bf721edc2920c7dcee82fa3f0d832ea2408f08",
+            .hash = "fluxion_platform-0.1.0-WsOjUU_5GgBCl8D_Rx1doGGZ2oSla-aC0Y21jX9Q7pTs",
             .lazy = true,
         },
         // And what `--capture` saves a frame with. Lazy for the same reason.
         .fluxion_image = .{
-            .url = "git+https://github.com/kisstp2006/fluxion-image#79463ef201f11e15ada014467c0ad1d58b2a882d",
-            .hash = "fluxion_image-0.1.0-fyJkdS7vAAB1p43VSutvpxQB32hIcvJb3fGSZbo_qeha",
+            .url = "git+https://github.com/kisstp2006/fluxion-image#9d017f7f82556b6f587121f3255f7ff0a5ec3e55",
+            .hash = "fluxion_image-0.1.0-fyJkdX63AgASTcyVbd034C0ZTGGM-0kDT_IGQuBilnF0",
             .lazy = true,
         },
     },
