@@ -258,7 +258,7 @@ pub fn describe(adapter: *IDXGIAdapter1) Error!Description {
     var self: Description = .{
         .name_buffer = undefined,
         .name_len = 0,
-        .vendor = @enumFromInt(raw.vendor_id),
+        .vendor = @fromBackingInt(raw.vendor_id),
         .device_id = raw.device_id,
         .revision = raw.revision,
         .dedicated_video_memory = raw.dedicated_video_memory,
@@ -731,7 +731,7 @@ test "a description reads as a line of text" {
     var buffer: [256]u8 = undefined;
     try testing.expectEqualStrings(
         "A Card With A Long Marketing Name [nvidia 2484] 8192 MiB",
-        try std.fmt.bufPrint(&buffer, "{f}", .{&desc}),
+        try std.mem.print(&buffer, "{f}", .{&desc}),
     );
 
     desc.software = true;
@@ -740,6 +740,6 @@ test "a description reads as a line of text" {
     desc.name_len = 0;
     try testing.expectEqualStrings(
         " [microsoft 2484] (software)",
-        try std.fmt.bufPrint(&buffer, "{f}", .{&desc}),
+        try std.mem.print(&buffer, "{f}", .{&desc}),
     );
 }

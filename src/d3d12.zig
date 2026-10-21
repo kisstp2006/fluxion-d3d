@@ -327,11 +327,11 @@ pub const ShaderModel = enum(u32) {
     };
 
     pub fn major(self: ShaderModel) u8 {
-        return @intCast(@intFromEnum(self) >> 4 & 0xF);
+        return @intCast(@backingInt(self) >> 4 & 0xF);
     }
 
     pub fn minor(self: ShaderModel) u8 {
-        return @intCast(@intFromEnum(self) & 0xF);
+        return @intCast(@backingInt(self) & 0xF);
     }
 
     pub fn format(self: ShaderModel, w: *std.Io.Writer) std.Io.Writer.Error!void {
@@ -621,7 +621,7 @@ test "asking whether an adapter would work, without making anything" {
     try testing.expect(d3d12.supports(@ptrCast(warp), .@"11_0"));
     // And nothing above the ladder, which is the other half of the answer
     // being real rather than always yes.
-    try testing.expect(!d3d12.supports(@ptrCast(warp), @enumFromInt(0xF000)));
+    try testing.expect(!d3d12.supports(@ptrCast(warp), @fromBackingInt(0xF000)));
 
     // The ceiling, from the same question asked repeatedly - and it is the
     // same number a real device reports.
@@ -736,22 +736,22 @@ test "the debug layer, if this machine has it" {
 test "shader models sort and print" {
     try testing.expectEqual(@as(u8, 6), ShaderModel.sm_6_5.major());
     try testing.expectEqual(@as(u8, 5), ShaderModel.sm_6_5.minor());
-    try testing.expect(@intFromEnum(ShaderModel.sm_6_8) > @intFromEnum(ShaderModel.sm_5_1));
+    try testing.expect(@backingInt(ShaderModel.sm_6_8) > @backingInt(ShaderModel.sm_5_1));
 
     // Highest first, which is the order the query has to be tried in.
     for (ShaderModel.all[1..], 0..) |model, i| {
-        try testing.expect(@intFromEnum(ShaderModel.all[i]) > @intFromEnum(model));
+        try testing.expect(@backingInt(ShaderModel.all[i]) > @backingInt(model));
     }
 
     var buffer: [16]u8 = undefined;
-    try testing.expectEqualStrings("6.5", try std.fmt.bufPrint(&buffer, "{f}", .{ShaderModel.sm_6_5}));
-    try testing.expectEqualStrings("5.1", try std.fmt.bufPrint(&buffer, "{f}", .{ShaderModel.sm_5_1}));
+    try testing.expectEqualStrings("6.5", try std.mem.print(&buffer, "{f}", .{ShaderModel.sm_6_5}));
+    try testing.expectEqualStrings("5.1", try std.mem.print(&buffer, "{f}", .{ShaderModel.sm_5_1}));
 }
 
 test "the descriptions the runtime reads are shaped as it expects" {
     try testing.expectEqual(@as(usize, 16), @sizeOf(CommandQueueDesc));
     try testing.expectEqual(@as(u32, 1), @as(u32, @bitCast(CommandQueueFlags{ .disable_gpu_timeout = true })));
-    try testing.expectEqual(@as(i32, 100), @intFromEnum(CommandQueuePriority.high));
-    try testing.expectEqual(@as(u32, 2), @intFromEnum(Feature.feature_levels));
-    try testing.expectEqual(@as(u32, 7), @intFromEnum(Feature.shader_model));
+    try testing.expectEqual(@as(i32, 100), @backingInt(CommandQueuePriority.high));
+    try testing.expectEqual(@as(u32, 2), @backingInt(Feature.feature_levels));
+    try testing.expectEqual(@as(u32, 7), @backingInt(Feature.shader_model));
 }

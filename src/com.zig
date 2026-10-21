@@ -52,6 +52,7 @@
 //! after the call that produced `x` is the habit that makes it hard to forget.
 
 const std = @import("std");
+const fx_meta = @import("fx_meta.zig");
 const testing = std.testing;
 
 const Guid = @import("guid.zig").Guid;
@@ -210,15 +211,15 @@ fn checkInterfacePointer(comptime P: type, comptime what: []const u8) void {
 
     const pointer = @typeInfo(P);
     if (pointer != .pointer or pointer.pointer.size != .one) complain.no("is not a pointer to one value");
-    if (pointer.pointer.is_const) complain.no("is const; COM calls take a mutable object");
+    if (pointer.pointer.attrs.@"const") complain.no("is const; COM calls take a mutable object");
 
     const interface = @typeInfo(pointer.pointer.child);
     if (interface != .@"struct" or interface.@"struct".layout != .@"extern")
         complain.no("does not point at an extern struct");
-    if (interface.@"struct".fields.len != 1 or !std.mem.eql(u8, interface.@"struct".fields[0].name, "vtable"))
+    if (fx_meta.structFields(interface.@"struct").len != 1 or !std.mem.eql(u8, fx_meta.structFields(interface.@"struct")[0].name, "vtable"))
         complain.no("has no single `vtable` field");
 
-    const vtable = @typeInfo(interface.@"struct".fields[0].type);
+    const vtable = @typeInfo(fx_meta.structFields(interface.@"struct")[0].type);
     if (vtable != .pointer or @typeInfo(vtable.pointer.child) != .@"struct")
         complain.no("has a `vtable` that does not point at a struct");
 
@@ -233,7 +234,7 @@ fn checkInterfacePointer(comptime P: type, comptime what: []const u8) void {
 /// how the interfaces in this library are declared - so the first field is
 /// followed down until it stops being a struct.
 fn beginsWithIUnknown(comptime VTable: type) bool {
-    const fields = @typeInfo(VTable).@"struct".fields;
+    const fields = fx_meta.structFields(@typeInfo(VTable).@"struct");
     if (fields.len == 0) return false;
     if (@typeInfo(fields[0].type) == .@"struct") return beginsWithIUnknown(fields[0].type);
     if (fields.len < 3) return false;

@@ -36,7 +36,7 @@ const builtin = @import("builtin");
 const testing = std.testing;
 
 comptime {
-    if (builtin.os.tag != .windows) @compileError(
+    if (builtin.target.os.tag != .windows) @compileError(
         "fluxion-d3d loads Windows system DLLs, so it builds only for a Windows target. " ++
             "Cross-compiling to one from anywhere is fine: -Dtarget=x86_64-windows. " ++
             "The `guid`, `hresult` and `level` modules have no Windows in them and can be " ++
@@ -247,8 +247,8 @@ test "what this machine can do" {
 
     // And it prints, which is what it is for.
     var buffer: [512]u8 = undefined;
-    const text = try std.fmt.bufPrint(&buffer, "{f}", .{support});
-    try testing.expect(std.mem.indexOf(u8, text, "direct3d 12") != null);
+    const text = try std.mem.print(&buffer, "{f}", .{support});
+    try testing.expect(std.mem.find(u8, text, "direct3d 12") != null);
 }
 
 test "the pieces compose" {
@@ -296,6 +296,6 @@ test "the pieces compose" {
 test "shorthands" {
     try testing.expect(iid("{00000000-0000-0000-C000-000000000046}").eql(IUnknown.iid));
     try testing.expectEqual(Guid.parseComptime("{189819F1-1DB6-4B57-BE54-1821339B85F7}"), d3d12.ID3D12Device.iid);
-    try testing.expectEqual(Hresult.s_ok, @as(Hresult, @enumFromInt(0)));
+    try testing.expectEqual(Hresult.s_ok, @as(Hresult, @fromBackingInt(0)));
     try testing.expect(FeatureLevel.@"12_1".atLeast(.@"11_0"));
 }

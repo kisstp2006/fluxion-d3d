@@ -557,7 +557,7 @@ test "a level list the hardware cannot meet" {
     // rather than a device at some level nobody asked for, which is exactly
     // the behaviour `highestLevel` has to work around and `createDevice`
     // deliberately does not hide.
-    const impossible: FeatureLevel = @enumFromInt(0xF000);
+    const impossible: FeatureLevel = @fromBackingInt(0xF000);
     try testing.expectError(error.InvalidArgument, d3d11.createDevice(.{
         .driver = .warp,
         .levels = &.{impossible},

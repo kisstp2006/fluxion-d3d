@@ -118,7 +118,7 @@ test "a name with a path in it is refused" {
     try testing.expectError(error.InvalidName, Library.openSystem("..\\kernel32.dll"));
     try testing.expectError(error.InvalidName, Library.openSystem("sub/kernel32.dll"));
     try testing.expectError(error.InvalidName, Library.openSystem(""));
-    try testing.expectError(error.InvalidName, Library.openSystem("x" ** 200));
+    try testing.expectError(error.InvalidName, Library.openSystem(&@as([200:0]u8, @splat('x'))));
 }
 
 test "binding a whole table, required and optional" {

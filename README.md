@@ -1,6 +1,6 @@
 # Fluxion D3D
 
-Direct3D 11 and 12, loaded at run time rather than linked. For Zig 0.16.
+Direct3D 11 and 12, loaded at run time rather than linked. For Zig 0.17.
 
 | Module | What it is |
 | --- | --- |
@@ -473,7 +473,7 @@ looking at the pixels that come out.
 
 ## Requirements
 
-Zig 0.16.0, and a Windows target. Cross-compiling to one from anywhere is fine —
+Zig 0.17.0, and a Windows target. Cross-compiling to one from anywhere is fine —
 `-Dtarget=x86_64-windows` — and the `guid`, `hresult` and `level` modules have
 no Windows in them and can be imported on their own.
 

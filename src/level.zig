@@ -65,18 +65,18 @@ pub const FeatureLevel = enum(u32) {
 
     /// 11 in `11_0`.
     pub fn major(self: FeatureLevel) u8 {
-        return @intCast(@intFromEnum(self) >> 12);
+        return @intCast(@backingInt(self) >> 12);
     }
 
     /// 0 in `11_0`.
     pub fn minor(self: FeatureLevel) u8 {
-        return @intCast(@intFromEnum(self) >> 8 & 0xF);
+        return @intCast(@backingInt(self) >> 8 & 0xF);
     }
 
     /// Does this level include everything `other` promises? The ladder is
     /// totally ordered, so this really is just `>=`.
     pub fn atLeast(self: FeatureLevel, other: FeatureLevel) bool {
-        return @intFromEnum(self) >= @intFromEnum(other);
+        return @backingInt(self) >= @backingInt(other);
     }
 
     /// Could `D3D12CreateDevice` succeed at this level? A card that reports
@@ -98,14 +98,14 @@ pub const FeatureLevel = enum(u32) {
     pub fn parse(text: []const u8) ?FeatureLevel {
         if (std.ascii.eqlIgnoreCase(text, "1_0_core")) return .core_1_0;
 
-        const split = std.mem.indexOfAny(u8, text, "_.") orelse return null;
+        const split = std.mem.findAny(u8, text, "_.") orelse return null;
         const high = std.fmt.parseInt(u8, text[0..split], 10) catch return null;
         const low = std.fmt.parseInt(u8, text[split + 1 ..], 10) catch return null;
         if (high > 15 or low > 15) return null;
 
         const value = @as(u32, high) << 12 | @as(u32, low) << 8;
         for (all) |candidate| {
-            if (@intFromEnum(candidate) == value) return candidate;
+            if (@backingInt(candidate) == value) return candidate;
         }
         return null;
     }
@@ -190,13 +190,13 @@ test "what Direct3D 12 will take" {
 test "text goes round" {
     var buffer: [32]u8 = undefined;
     for (FeatureLevel.all) |level| {
-        const text = try std.fmt.bufPrint(&buffer, "{f}", .{level});
+        const text = try std.mem.print(&buffer, "{f}", .{level});
         try testing.expectEqual(level, FeatureLevel.parse(text).?);
     }
 
-    try testing.expectEqualStrings("11_0", try std.fmt.bufPrint(&buffer, "{f}", .{FeatureLevel.@"11_0"}));
-    try testing.expectEqualStrings("12_2", try std.fmt.bufPrint(&buffer, "{f}", .{FeatureLevel.@"12_2"}));
-    try testing.expectEqualStrings("1_0_CORE", try std.fmt.bufPrint(&buffer, "{f}", .{FeatureLevel.core_1_0}));
+    try testing.expectEqualStrings("11_0", try std.mem.print(&buffer, "{f}", .{FeatureLevel.@"11_0"}));
+    try testing.expectEqualStrings("12_2", try std.mem.print(&buffer, "{f}", .{FeatureLevel.@"12_2"}));
+    try testing.expectEqualStrings("1_0_CORE", try std.mem.print(&buffer, "{f}", .{FeatureLevel.core_1_0}));
 
     // A dot reads too, since that is how people say it out loud.
     try testing.expectEqual(FeatureLevel.@"11_1", FeatureLevel.parse("11.1").?);
@@ -229,11 +229,11 @@ test "the list a create call wants" {
 test "a level from a newer runtime still behaves" {
     // Nothing here knows what this is, and everything still works: it sorts
     // above 12_2, it prints, and it does not pretend to be a known value.
-    const future: FeatureLevel = @enumFromInt(0xD000);
+    const future: FeatureLevel = @fromBackingInt(0xD000);
     try testing.expect(future.atLeast(.@"12_2"));
     try testing.expect(future.supportsD3d12());
     try testing.expectEqual(@as(u8, 13), future.major());
 
     var buffer: [32]u8 = undefined;
-    try testing.expectEqualStrings("13_0", try std.fmt.bufPrint(&buffer, "{f}", .{future}));
+    try testing.expectEqualStrings("13_0", try std.mem.print(&buffer, "{f}", .{future}));
 }

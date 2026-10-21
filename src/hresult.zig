@@ -102,23 +102,23 @@ pub const Hresult = enum(i32) {
     /// The bit that decides everything: set means failure. Every other bit is
     /// detail.
     pub fn failed(self: Hresult) bool {
-        return @intFromEnum(self) < 0;
+        return @backingInt(self) < 0;
     }
 
     /// The inverse of `failed`, for the call sites where that reads better.
     /// Note that this is true for `S_FALSE` as well as `S_OK`.
     pub fn succeeded(self: Hresult) bool {
-        return @intFromEnum(self) >= 0;
+        return @backingInt(self) >= 0;
     }
 
     /// The three fields the number is made of.
     pub fn parts(self: Hresult) Parts {
-        return @bitCast(@intFromEnum(self));
+        return @bitCast(@backingInt(self));
     }
 
     /// The raw bits, as `winerror.h` writes them.
     pub fn bits(self: Hresult) u32 {
-        return @bitCast(@intFromEnum(self));
+        return @bitCast(@backingInt(self));
     }
 
     /// The name the SDK gives this value, or null for one that is not in the
@@ -245,7 +245,7 @@ pub const Parts = packed struct(u32) {
     /// defined, which is what `HRESULT_FROM_NT` produces. The bit that says so
     /// sits inside the facility field - see `Facility`.
     pub fn fromNtstatus(self: Parts) bool {
-        return @intFromEnum(self.facility) & 0x1000 != 0;
+        return @backingInt(self.facility) & 0x1000 != 0;
     }
 };
 
@@ -284,7 +284,7 @@ pub const Facility = enum(u13) {
 /// zero, because success has no facility.
 pub fn fromWin32(code: u32) Hresult {
     if (code == 0) return .s_ok;
-    return @enumFromInt(hr(0x80070000 | (code & 0xFFFF)));
+    return @fromBackingInt(hr(0x80070000 | (code & 0xFFFF)));
 }
 
 /// Upper-case a tag name at compile time, so `name` can hand back the SDK
@@ -350,7 +350,7 @@ test "errors, named and unnamed" {
 
     // A failure from some component this library has never heard of still has
     // to be an error, and still has to be printable.
-    const stranger: Hresult = @enumFromInt(hr(0x88990001));
+    const stranger: Hresult = @fromBackingInt(hr(0x88990001));
     try testing.expectError(error.Unexpected, stranger.check());
     try testing.expectEqual(Facility.direct2d, stranger.parts().facility);
     try testing.expectEqual(@as(?[]const u8, null), stranger.name());
@@ -369,10 +369,10 @@ test "names come from the tags" {
 test "formatting keeps the number" {
     var buffer: [128]u8 = undefined;
 
-    const known = try std.fmt.bufPrint(&buffer, "{f}", .{Hresult.dxgi_error_device_removed});
+    const known = try std.mem.print(&buffer, "{f}", .{Hresult.dxgi_error_device_removed});
     try testing.expectEqualStrings("DXGI_ERROR_DEVICE_REMOVED (0x887A0005)", known);
 
-    const unknown = try std.fmt.bufPrint(&buffer, "{f}", .{@as(Hresult, @enumFromInt(hr(0x887A00FF)))});
+    const unknown = try std.mem.print(&buffer, "{f}", .{@as(Hresult, @fromBackingInt(hr(0x887A00FF)))});
     try testing.expectEqualStrings("0x887A00FF (facility dxgi)", unknown);
 }
 
@@ -390,7 +390,7 @@ test "the packed struct really is the number" {
     const value: u32 = @bitCast(parts);
     try testing.expectEqual(@as(u32, 0xA87A1234), value);
 
-    const back: Hresult = @enumFromInt(@as(i32, @bitCast(value)));
+    const back: Hresult = @fromBackingInt(@as(i32, @bitCast(value)));
     try testing.expectEqual(parts, back.parts());
     try testing.expect(back.failed());
 }

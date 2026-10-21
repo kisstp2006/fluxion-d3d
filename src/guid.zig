@@ -125,7 +125,7 @@ pub const Guid = extern struct {
     /// The sixteen bytes, in whichever of the two orders the format at hand
     /// uses. `data4` is the same either way: it is bytes already, not a number.
     pub fn toBytes(self: Guid, layout: Layout) [16]u8 {
-        const order: std.builtin.Endian = switch (layout) {
+        const order: std.lang.Endian = switch (layout) {
             .guid => .little,
             .uuid => .big,
         };
@@ -140,7 +140,7 @@ pub const Guid = extern struct {
     /// The inverse of `toBytes`. Pass the layout the bytes came in, not the
     /// one you wish they had come in.
     pub fn fromBytes(bytes: [16]u8, layout: Layout) Guid {
-        const order: std.builtin.Endian = switch (layout) {
+        const order: std.lang.Endian = switch (layout) {
             .guid => .little,
             .uuid => .big,
         };
@@ -219,7 +219,7 @@ test "text goes round" {
 
 test "formatting" {
     var buffer: [64]u8 = undefined;
-    const text = try std.fmt.bufPrint(&buffer, "{f}", .{Guid.zero});
+    const text = try std.mem.print(&buffer, "{f}", .{Guid.zero});
     try testing.expectEqualStrings("{00000000-0000-0000-0000-000000000000}", text);
 }
 
@@ -268,7 +268,8 @@ test "layout compatible with the C GUID" {
     try testing.expectEqual(@offsetOf(WindowsGuid, "Data4"), @offsetOf(Guid, "data4"));
 
     const iid = Guid.parseComptime("{189819F1-1DB6-4B57-BE54-1821339B85F7}");
-    const as_windows: WindowsGuid = @bitCast(iid);
+    // A pointer cast, not `@bitCast`: Zig 0.17 refuses to cast an extern struct by value.
+    const as_windows: *const WindowsGuid = @ptrCast(&iid);
     try testing.expectEqual(@as(u32, 0x189819F1), as_windows.Data1);
 }
 

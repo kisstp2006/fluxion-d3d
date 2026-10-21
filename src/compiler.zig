@@ -349,8 +349,8 @@ test "a shader that does not compile says why" {
     // Which is the point of keeping the messages: the name, the line and the
     // reason, rather than a number.
     const message = output.text();
-    try testing.expect(std.mem.indexOf(u8, message, "broken.hlsl") != null);
-    try testing.expect(std.mem.indexOf(u8, message, "error") != null);
+    try testing.expect(std.mem.find(u8, message, "broken.hlsl") != null);
+    try testing.expect(std.mem.find(u8, message, "error") != null);
 }
 
 test "a definition from outside" {
@@ -393,8 +393,8 @@ test "the preprocessor on its own" {
     defer output.release();
 
     const expanded = (try output.check()).text();
-    try testing.expect(std.mem.indexOf(u8, expanded, "this text survives") != null);
-    try testing.expect(std.mem.indexOf(u8, expanded, "this text does not") == null);
+    try testing.expect(std.mem.find(u8, expanded, "this text survives") != null);
+    try testing.expect(std.mem.find(u8, expanded, "this text does not") == null);
 }
 
 test "bytecode back into assembly" {
@@ -412,7 +412,7 @@ test "bytecode back into assembly" {
     defer _ = com.release(listing);
 
     // The profile it was built for is in the first line of every listing.
-    try testing.expect(std.mem.indexOf(u8, listing.text(), "vs_5_0") != null);
+    try testing.expect(std.mem.find(u8, listing.text(), "vs_5_0") != null);
 }
 
 test "debug information makes the blob bigger and not the shader slower" {
