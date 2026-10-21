@@ -68,14 +68,12 @@ One dependency comes with it, fetched the same way and needing nothing from
 you: [Fluxion Dyn](https://github.com/kisstp2006/fluxion-dyn), which is where
 `dll` gets its library opening and entry point binding from.
 
-Two more are named in `build.zig.zon` and are *not* fetched for you:
-[Fluxion Platform](https://github.com/kisstp2006/fluxion-platform), which
-opens the window the examples put a swap chain in, and
-[Fluxion Image](https://github.com/kisstp2006/fluxion-image), which saves a
-frame as a PNG. Both are `lazy`, and `build.zig` asks for them only when this
-is the package being built - a program that depends on `fluxion_d3d` downloads
-neither, and the module imports neither. Pass `-Dexamples=false` to skip them
-in a checkout of this repository too.
+Nothing else. The examples put a swap chain in a window of
+[Fluxion Platform](https://github.com/kisstp2006/fluxion-platform) and save a
+frame as a PNG with [Fluxion Image](https://github.com/kisstp2006/fluxion-image):
+both are above this package, so the examples are in
+[Fluxion Examples](https://github.com/kisstp2006/fluxion-examples) and this
+package does not name them.
 
 ## The short version
 
@@ -96,8 +94,8 @@ debug layer   installed
 hlsl compiler installed
 ```
 
-`zig build example` prints exactly this, then lists the adapters and makes a
-device on each API.
+`zig build example-d3d`, in [Fluxion Examples](https://github.com/kisstp2006/fluxion-examples),
+prints exactly this, then lists the adapters and makes a device on each API.
 
 ## Tour
 
@@ -365,35 +363,37 @@ bits are famously not in order: level 1 is zero, level 0 is the low bit, level
 
 ## Examples
 
-Each has a step of its own. The two with windows in them open one and keep it
+They are in [Fluxion Examples](https://github.com/kisstp2006/fluxion-examples),
+which has the window and the PNG writer they need, and run from there. Each
+has a step of its own. The two with windows in them open one and keep it
 until it is closed — escape or the close button — and they take
 `-- --frames N` to stop after a fixed count instead, or `-- --capture out.png`
 to skip the window altogether and write one frame to a file:
 
 ```bash
-zig build example-cube3d                              # a window, until you close it
-zig build example-cube3d -- --capture cube3d.png      # no window, one PNG
+zig build example-d3d-cube3d                              # a window, until you close it
+zig build example-d3d-cube3d -- --capture cube3d.png      # no window, one PNG
 ```
 
 `--capture` is the same drawing into a texture instead of a swap chain, so it
 works on a machine with no display at all.
 
-`zig build examples` runs all six in turn and has to finish on its own, so it
-runs those two in `--capture` mode: it writes `zig-out/scene2d.png` and
-`zig-out/cube3d.png` rather than flashing a window for three seconds and
-taking it away again.
+`zig build examples` runs all six in turn (and every other library's too) and
+has to finish on its own, so it runs those two in `--capture` mode: it writes
+`zig-out/d3d-scene2d.png` and `zig-out/d3d-cube3d.png` rather than flashing a
+window for three seconds and taking it away again.
 
 | Example | What it shows |
 | --- | --- |
-| `zig build example` | The tour: load all four DLLs, list the adapters, make a device on each API. |
-| `zig build example-adapters` | Every adapter, its memory and LUID, and what each runtime would grant on it — asked without creating anything. |
-| `zig build example-entrypoints` | Which entry points and which DXGI interface versions this particular Windows has. |
-| `zig build example-shaders` | HLSL compiled at run time, disassembled, and one that does not compile. No device and no window. |
-| `zig build example-scene2d` | 2D: six coloured boxes bouncing in a window. One quad, six draws, no depth buffer and no matrix. |
-| `zig build example-cube3d` | 3D: a lit cube turning, with a depth buffer, a perspective projection and a normal per face. |
+| `zig build example-d3d` | The tour: load all four DLLs, list the adapters, make a device on each API. |
+| `zig build example-d3d-adapters` | Every adapter, its memory and LUID, and what each runtime would grant on it — asked without creating anything. |
+| `zig build example-d3d-entrypoints` | Which entry points and which DXGI interface versions this particular Windows has. |
+| `zig build example-d3d-shaders` | HLSL compiled at run time, disassembled, and one that does not compile. No device and no window. |
+| `zig build example-d3d-scene2d` | 2D: six coloured boxes bouncing in a window. One quad, six draws, no depth buffer and no matrix. |
+| `zig build example-d3d-cube3d` | 3D: a lit cube turning, with a depth buffer, a perspective projection and a normal per face. |
 
 The last two need more of Direct3D 11 than the library has: it stops at a
-device, and drawing needs the slots it leaves opaque. `examples/render11.zig`
+device, and drawing needs the slots it leaves opaque. `examples/d3d/render11.zig`
 is those, declared once — and it is the documented way out rather than a
 workaround. It has to reach for the device's vtable only for the type:
 
@@ -402,15 +402,15 @@ const create = slot(*const fn (...) callconv(.winapi) Hresult, device.vtable.Cre
 ```
 
 The name and the index come from the loader, which already gets them right;
-what the example adds is a signature. `examples/window.zig` is the window a
+what the example adds is a signature. `examples/d3d/window.zig` is the window a
 swap chain needs, and it is [Fluxion Platform](https://github.com/kisstp2006/fluxion-platform) opening it
-— a lazy dependency of the examples alone, never of the library, which stops
+— a dependency of the examples alone, never of the library, which stops
 at a device. What the file adds is the shape the examples want: a `pump`, and
 the `HWND` as a pointer. `--capture` writes its frame out with
 [Fluxion Image](https://github.com/kisstp2006/fluxion-image), handed the row
 pitch the driver actually used.
 
-All three carry tests, and `zig build test` runs them, because a vtable slot
+All three carry tests, and `zig build test` in Fluxion Examples runs them, because a vtable slot
 nothing has called is a guess: they draw a triangle into a texture and read the
 pixels back. The two drawing examples do the same — the cube renders a frame
 offscreen and checks that its middle is the cube, its corners are the
@@ -448,11 +448,13 @@ const model = try d3d.d3d12.highestShaderModel(device12);
 ## Build
 
 ```bash
-zig build test        # run the test suite, examples included
-zig build example     # build and run the demo tour
-zig build examples    # build and run every example in turn
+zig build test        # run the test suite
 zig build docs        # generate API documentation into zig-out/docs
 ```
+
+The examples, and the tests that draw, are built and run in
+[Fluxion Examples](https://github.com/kisstp2006/fluxion-examples)
+(`zig build example-d3d`, `zig build test`).
 
 The tests make real devices and draw real pictures. They use WARP wherever they
 can, because WARP is part of Windows and needs no graphics card, so a build
