@@ -2,7 +2,7 @@
 
 .{
     .name = .fluxion_d3d,
-    .version = "0.1.0",
+    .version = "0.2.0",
     .minimum_zig_version = "0.17.0",
     .fingerprint = 0x7e36c43a10b3f6b9,
     .dependencies = .{
