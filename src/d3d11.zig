@@ -130,19 +130,30 @@ pub const D3d11 = struct {
         var context: ?*ID3D11DeviceContext = null;
         var granted: FeatureLevel = undefined;
 
-        const result = self.entries.D3D11CreateDevice(
-            options.driver.adapterPointer(),
-            options.driver.driverType(),
-            null,
-            options.flags,
-            options.levels.ptr,
-            @intCast(options.levels.len),
-            sdk_version,
-            &device,
-            &granted,
-            &context,
-        );
-        try result.check();
+        // A level the runtime has never heard of - `12_2` on an older runtime -
+        // is `E_INVALIDARG` for the whole call, so the list is tried again
+        // from the next level down. See `level.zig`.
+        var levels = options.levels;
+        while (true) {
+            const result = self.entries.D3D11CreateDevice(
+                options.driver.adapterPointer(),
+                options.driver.driverType(),
+                null,
+                options.flags,
+                levels.ptr,
+                @intCast(levels.len),
+                sdk_version,
+                &device,
+                &granted,
+                &context,
+            );
+            if (result == .e_invalidarg and levels.len > 1) {
+                levels = levels[1..];
+                continue;
+            }
+            try result.check();
+            break;
+        }
 
         return .{
             .device = device orelse return error.NullPointer,
