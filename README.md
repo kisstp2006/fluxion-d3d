@@ -450,6 +450,7 @@ const model = try d3d.d3d12.highestShaderModel(device12);
 ```bash
 zig build test        # run the test suite
 zig build docs        # generate API documentation into zig-out/docs
+zig build bench       # time loading, device creation and HLSL compiles (-- --out d3d.json)
 ```
 
 The examples, and the tests that draw, are built and run in
