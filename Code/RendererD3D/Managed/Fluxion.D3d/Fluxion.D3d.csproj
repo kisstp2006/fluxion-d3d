@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <PackageId>Fluxion.D3d</PackageId>
+    <Version>0.3.0</Version>
+    <Description>C# layer over the Fluxion D3D C core: DXGI, Direct3D 11 and 12 and the HLSL compiler, loaded at run time.</Description>
+    <!-- Where the shared library is: `zig build native` puts it in zig-out/bin (Windows) or zig-out/lib. -->
+    <FluxionD3dNativeDir Condition="'$(FluxionD3dNativeDir)' == '' and '$(OS)' == 'Windows_NT'">$(MSBuildThisFileDirectory)../../../../zig-out/bin</FluxionD3dNativeDir>
+    <FluxionD3dNativeDir Condition="'$(FluxionD3dNativeDir)' == ''">$(MSBuildThisFileDirectory)../../../../zig-out/lib</FluxionD3dNativeDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(FluxionD3dNativeDir)/*fluxion_d3d.so;$(FluxionD3dNativeDir)/*fluxion_d3d.dylib;$(FluxionD3dNativeDir)/*fluxion_d3d.dll"
+          Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
